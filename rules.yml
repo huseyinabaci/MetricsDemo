@@ -1,0 +1,21 @@
+groups:
+  - name: MagazaAlarmlari
+    rules:
+      - alert: UygulamaCoktu
+        expr: up == 0
+        for: 1m
+        labels:
+            severity: critical
+        annotations:
+            summary: "Sunucuya ulaşılamıyor!"
+
+      # --- GÜNCELLENEN KISIM ---
+      - alert: CokFazlaHataVar
+        # code="500" olan isteklerin hızı 0'dan büyükse (yani hata varsa)
+        expr: rate(http_requests_received_total{code="500"}[1m]) > 0
+        for: 0m  # Hiç bekleme, hemen alarm ver
+        labels:
+            severity: warning
+        annotations:
+            summary: "Ödeme servisinde hata!"
+            description: "Sistemde HTTP 500 hataları tespit edildi."

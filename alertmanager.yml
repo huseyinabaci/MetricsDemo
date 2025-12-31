@@ -1,0 +1,18 @@
+global:
+  # MailHog konteynerine bağlanacağız (Port 1025 standarttır)
+  smtp_smarthost: 'mailhog:1025' 
+  smtp_from: 'alertmanager@magaza.com'
+  smtp_require_tls: false # Test ortamı olduğu için şifreleme yok
+
+route:
+  receiver: 'yonetici-mail'
+  group_by: ['alertname']
+  group_wait: 10s      # İlk alarm için 10sn bekle (belki başka hatalar da gelir diye)
+  group_interval: 10s  # Sonraki bildirimler arası süre
+  repeat_interval: 1h  # Aynı hata devam ediyorsa 1 saat sonra tekrar mail at
+
+receivers:
+- name: 'yonetici-mail'
+  email_configs:
+  - to: 'patron@sirket.com' # Kime gidecek? (MailHog hepsini yakalar, isim önemli değil)
+    send_resolved: true     # Sorun düzelince "Düzeldi (Resolved)" maili de at
